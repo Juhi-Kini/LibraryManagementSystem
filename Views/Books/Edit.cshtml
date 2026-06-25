@@ -1,0 +1,128 @@
+﻿@model LibraryManagementSystem.Models.Book
+
+@{
+    ViewData["Title"] = "Edit Book";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3><i class="fas fa-edit"></i> Edit Book</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="BookID" />
+                    <input type="hidden" asp-for="CreatedDate" />
+                    <input type="hidden" asp-for="ImagePath" />
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Author" class="form-label"></label>
+                        <input asp-for="Author" class="form-control" />
+                        <span asp-validation-for="Author" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="ISBN" class="form-label"></label>
+                                <input asp-for="ISBN" class="form-control" />
+                                <span asp-validation-for="ISBN" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Genre" class="form-label"></label>
+                                <input asp-for="Genre" class="form-control" />
+                                <span asp-validation-for="Genre" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="Quantity" class="form-label"></label>
+                                <input asp-for="Quantity" class="form-control" type="number" min="1" />
+                                <span asp-validation-for="Quantity" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label asp-for="AvailableQuantity" class="form-label"></label>
+                                <input asp-for="AvailableQuantity" class="form-control" type="number" min="0" />
+                                <span asp-validation-for="AvailableQuantity" class="text-danger"></span>
+                                <small class="text-muted">Available quantity cannot exceed total quantity</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Image -->
+                    @if (!string.IsNullOrEmpty(Model.ImagePath))
+                    {
+                        <div class="form-group mb-3">
+                            <label class="form-label">Current Cover Image</label>
+                            <br />
+                            <img src="@Model.ImagePath" alt="Current Cover" style="max-height:150px; border-radius:10px; box-shadow:0 4px 6px rgba(0,0,0,0.1);" />
+                        </div>
+                    }
+
+                    <!-- NEW: Image Upload -->
+                    <div class="form-group mb-3">
+                        <label asp-for="ImageFile" class="form-label">Change Cover Image (Optional)</label>
+                        <input asp-for="ImageFile" class="form-control" type="file" accept="image/*" />
+                        <span asp-validation-for="ImageFile" class="text-danger"></span>
+                        <small class="text-muted">Leave empty to keep current image</small>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div id="imagePreview" class="mb-3" style="display:none;">
+                        <label class="form-label">New Image Preview:</label>
+                        <br />
+                        <img id="previewImage" src="#" alt="Preview" style="max-height:200px; border-radius:10px; box-shadow:0 4px 6px rgba(0,0,0,0.1);" />
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.getElementById('ImageFile').addEventListener('change', function(e) {
+            const previewDiv = document.getElementById('imagePreview');
+            const previewImage = document.getElementById('previewImage');
+
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewDiv.style.display = 'block';
+                };
+                reader.readAsDataURL(this.files[0]);
+            } else {
+                previewDiv.style.display = 'none';
+            }
+        });
+    </script>
+}

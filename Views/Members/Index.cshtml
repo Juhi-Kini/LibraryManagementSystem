@@ -1,0 +1,235 @@
+﻿@model IEnumerable<LibraryManagementSystem.Models.Member>
+
+@{
+    ViewData["Title"] = "Members";
+    var searchString = ViewBag.SearchString as string ?? "";
+    var sortOrder = ViewBag.SortOrder as string ?? "name_asc";
+    var memberStatus = ViewBag.MemberStatus as string ?? "all";
+}
+
+<h1><i class="fas fa-users"></i> Member Management</h1>
+<hr />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Advanced Search Form -->
+<div class="card mb-4">
+    <div class="card-header bg-secondary text-white">
+        <h5><i class="fas fa-search"></i> Search Members</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="Index" method="get" id="searchForm">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="searchString" class="form-control"
+                           placeholder="Search by name, email or phone..."
+                           value="@searchString" />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Member Status</label>
+                    <select name="status" class="form-select" id="statusFilter">
+                        <option value="all" selected="@(memberStatus == "all")">All Members</option>
+                        <option value="active" selected="@(memberStatus == "active")">Active (Has Borrowings)</option>
+                        <option value="inactive" selected="@(memberStatus == "inactive")">Inactive (No Borrowings)</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Sort By</label>
+                    <select name="sortOrder" class="form-select" id="sortOrder">
+                        <option value="name_asc" selected="@(sortOrder == "name_asc")">Name (A-Z)</option>
+                        <option value="name_desc" selected="@(sortOrder == "name_desc")">Name (Z-A)</option>
+                        <option value="email_asc" selected="@(sortOrder == "email_asc")">Email (A-Z)</option>
+                        <option value="newest" selected="@(sortOrder == "newest")">Newest First</option>
+                        <option value="oldest" selected="@(sortOrder == "oldest")">Oldest First</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3 d-flex align-items-end">
+                    <div class="d-grid gap-2 w-100">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-undo"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ✅ EXPORT BUTTONS - Add them RIGHT HERE after the search form -->
+<!-- ============================================================ -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <span class="text-muted">Found <strong>@Model.Count()</strong> member(s)</span>
+    </div>
+    <div class="col-md-6 text-end">
+        <!-- Export CSV Button -->
+        <button onclick="exportToCSV('membersTable', 'members_export.csv')" class="btn btn-sm btn-success me-2">
+            <i class="fas fa-file-csv"></i> Export CSV
+        </button>
+        <!-- Print Button -->
+        <button onclick="window.print()" class="btn btn-sm btn-danger me-2">
+            <i class="fas fa-file-pdf"></i> Print
+        </button>
+        <!-- Add New Member Button -->
+        <a asp-action="Create" class="btn btn-success">
+            <i class="fas fa-user-plus"></i> Add New Member
+        </a>
+    </div>
+</div>
+
+<!-- Members Table -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover" id="membersTable">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Join Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    var hasBorrowings = item.Borrowings != null && item.Borrowings.Any(b => b.Status == "Borrowed");
+                    <tr>
+                        <td>
+                            <i class="fas fa-user-circle text-primary"></i>
+                            @Html.DisplayFor(modelItem => item.Name)
+                        </td>
+                        <td>
+                            <a href="mailto:@item.Email">@Html.DisplayFor(modelItem => item.Email)</a>
+                        </td>
+                        <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Address)</td>
+                        <td>@item.JoinDate.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (hasBorrowings)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.MemberID" class="btn btn-sm btn-primary" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a asp-action="Details" asp-route-id="@item.MemberID" class="btn btn-sm btn-info" title="Details">
+                                <i class="fas fa-info-circle"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.MemberID" class="btn btn-sm btn-danger" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" class="text-center">
+                        <i class="fas fa-users-slash fa-3x text-muted d-block my-3"></i>
+                        <h5 class="text-muted">No members found matching your search.</h5>
+                        <a asp-action="Index" class="btn btn-primary mt-2">Clear Search</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="d-flex gap-2 flex-wrap">
+            <span class="badge bg-primary p-2">Total: @ViewBag.TotalMembers</span>
+            <span class="badge bg-success p-2">Active: @ViewBag.ActiveMembers</span>
+            <span class="badge bg-secondary p-2">Inactive: @ViewBag.InactiveMembers</span>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#statusFilter, #sortOrder').on('change', function() {
+                $('#searchForm').submit();
+            });
+
+            let searchTimeout;
+            $('input[name="searchString"]').on('keyup', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    $('#searchForm').submit();
+                }, 500);
+            });
+        });
+
+        // Export to CSV function
+        function exportToCSV(tableId, filename) {
+            const table = document.getElementById(tableId);
+            if (!table) {
+                alert('Table not found!');
+                return;
+            }
+
+            let csv = [];
+
+            // Get headers
+            const headers = table.querySelectorAll('thead th');
+            let headerRow = [];
+            headers.forEach(header => {
+                headerRow.push('"' + header.textContent.trim() + '"');
+            });
+            csv.push(headerRow.join(','));
+
+            // Get rows
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                let rowData = [];
+                cells.forEach(cell => {
+                    rowData.push('"' + cell.textContent.trim() + '"');
+                });
+                csv.push(rowData.join(','));
+            });
+
+            // Download
+            const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename || 'export.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+}

@@ -1,0 +1,14 @@
+".vs/" 
+"bin/" 
+"obj/" 
+"*.user" 
+"*.suo" 
+".vs/" 
+"bin/" 
+"obj/" 
+"*.user" 
+"*.suo" 
+*.db 
+*.mdf 
+*.ldf 
+*.log 

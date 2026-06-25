@@ -1,0 +1,126 @@
+﻿@model IEnumerable<LibraryManagementSystem.Models.Borrowing>
+
+@{
+    ViewData["Title"] = "Borrowings";
+}
+
+<h1><i class="fas fa-hand-holding-heart"></i> Borrowing Management</h1>
+<hr />
+
+<!-- Alert Messages -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Filter and Actions -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="btn-group" role="group">
+            <a asp-action="Index" asp-route-status="All" class="btn btn-outline-primary @(ViewBag.StatusFilter == null || ViewBag.StatusFilter == "All" ? "active" : "")">
+                All
+            </a>
+            <a asp-action="Index" asp-route-status="Borrowed" class="btn btn-outline-warning @(ViewBag.StatusFilter == "Borrowed" ? "active" : "")">
+                Borrowed
+            </a>
+            <a asp-action="Index" asp-route-status="Returned" class="btn btn-outline-success @(ViewBag.StatusFilter == "Returned" ? "active" : "")">
+                Returned
+            </a>
+        </div>
+    </div>
+    <div class="col-md-6 text-end">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-hand-holding"></i> Borrow Book
+        </a>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ✅ EXPORT BUTTONS - Add after filters -->
+<!-- ============================================================ -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <span class="text-muted">Found <strong>@Model.Count()</strong> borrowing record(s)</span>
+    </div>
+    <div class="col-md-6 text-end">
+        <button onclick="exportToCSV('borrowingsTable', 'borrowings_export.csv')" class="btn btn-sm btn-success me-2">
+            <i class="fas fa-file-csv"></i> Export CSV
+        </button>
+        <button onclick="window.print()" class="btn btn-sm btn-danger me-2">
+            <i class="fas fa-file-pdf"></i> Print
+        </button>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-hand-holding"></i> Borrow Book
+        </a>
+    </div>
+</div>
+
+<!-- Borrowings Table -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Book</th>
+                <th>Member</th>
+                <th>Borrow Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
+                <th>Status</th>
+                <th>Fine</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Book?.Title</td>
+                        <td>@item.Member?.Name</td>
+                        <td>@item.BorrowDate.ToString("dd MMM yyyy")</td>
+                        <td>@item.DueDate.ToString("dd MMM yyyy")</td>
+                        <td>@(item.ReturnDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                        <td>
+                            <span class="badge @(item.Status == "Borrowed" ? "bg-warning" : "bg-success")">
+                                @item.Status
+                            </span>
+                            @if (item.Status == "Borrowed" && DateTime.Now > item.DueDate)
+                            {
+                                <span class="badge bg-danger">Overdue!</span>
+                            }
+                        </td>
+                        <td>@item.FineAmount.ToString("C")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.BorrowID" class="btn btn-sm btn-info">
+                                <i class="fas fa-info-circle"></i>
+                            </a>
+                            @if (item.Status == "Borrowed")
+                            {
+                                <a asp-action="Return" asp-route-id="@item.BorrowID" class="btn btn-sm btn-success">
+                                    <i class="fas fa-undo"></i> Return
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center">No borrowings found.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

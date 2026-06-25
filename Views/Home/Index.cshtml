@@ -1,0 +1,172 @@
+﻿@model IEnumerable<LibraryManagementSystem.Models.Borrowing>
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                    <p class="lead">Welcome to Library Management System</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Total Books -->
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card dashboard-card text-white bg-info">
+                <div class="card-body text-center">
+                    <div class="icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="number">@ViewBag.TotalBooks</div>
+                    <h5>Total Books</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Members -->
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card dashboard-card text-white bg-success">
+                <div class="card-body text-center">
+                    <div class="icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="number">@ViewBag.TotalMembers</div>
+                    <h5>Total Members</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Borrowings -->
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card dashboard-card text-white bg-warning">
+                <div class="card-body text-center">
+                    <div class="icon">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    <div class="number">@ViewBag.TotalBorrowings</div>
+                    <h5>Total Borrowings</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Borrowings -->
+        <div class="col-md-3 col-sm-6 mb-4">
+            <div class="card dashboard-card text-white bg-danger">
+                <div class="card-body text-center">
+                    <div class="icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="number">@ViewBag.ActiveBorrowings</div>
+                    <h5>Active Borrowings</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a asp-controller="Books" asp-action="Create" class="btn btn-success w-100">
+                                <i class="fas fa-plus-circle"></i><br />
+                                <small>Add Book</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a asp-controller="Members" asp-action="Create" class="btn btn-primary w-100">
+                                <i class="fas fa-user-plus"></i><br />
+                                <small>Add Member</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a asp-controller="Borrowings" asp-action="Create" class="btn btn-warning w-100">
+                                <i class="fas fa-hand-holding"></i><br />
+                                <small>Borrow Book</small>
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <a asp-controller="Borrowings" asp-action="Index" class="btn btn-info w-100">
+                                <i class="fas fa-undo"></i><br />
+                                <small>Return Book</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5><i class="fas fa-history"></i> Recent Borrowings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Member</th>
+                                        <th>Borrow Date</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>@item.Book?.Title</td>
+                                            <td>@item.Member?.Name</td>
+                                            <td>@item.BorrowDate.ToString("dd MMM yyyy")</td>
+                                            <td>@item.DueDate.ToString("dd MMM yyyy")</td>
+                                            <td>
+                                                <span class="badge @(item.Status == "Borrowed" ? "bg-warning" : "bg-success")">
+                                                    @item.Status
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <h5><i class="fas fa-history"></i> Recent Borrowings</h5>
+                    </div>
+                    <div class="card-body text-center text-muted">
+                        <i class="fas fa-inbox fa-3x"></i>
+                        <p class="mt-2">No recent borrowings found.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

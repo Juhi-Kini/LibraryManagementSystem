@@ -1,0 +1,225 @@
+﻿@model IEnumerable<LibraryManagementSystem.Models.Book>
+
+@{
+    ViewData["Title"] = "Books";
+    var searchString = ViewBag.SearchString as string ?? "";
+    var selectedGenre = ViewBag.SelectedGenre as string ?? "";
+    var sortOrder = ViewBag.SortOrder as string ?? "title_asc";
+}
+
+<h1><i class="fas fa-book"></i> Book Management</h1>
+<hr />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Search Form -->
+<div class="card mb-4">
+    <div class="card-header bg-secondary text-white">
+        <h5><i class="fas fa-search"></i> Search Books</h5>
+    </div>
+    <div class="card-body">
+        <form asp-action="Index" method="get" id="searchForm">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="searchString" class="form-control"
+                           placeholder="Search by title, author or ISBN..."
+                           value="@searchString" />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Genre</label>
+                    <select name="genre" class="form-select" id="genreFilter">
+                        <option value="">All Genres</option>
+                        @{
+                            var genres = new List<string> { "Fiction", "Non-Fiction", "Dystopian", "Romance", "Fantasy", "Science Fiction", "Mystery", "Thriller", "Biography" };
+                            foreach (var g in genres)
+                            {
+                                <option value="@g" selected="@(selectedGenre == g)">@g</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label">Sort By</label>
+                    <select name="sortOrder" class="form-select" id="sortOrder">
+                        <option value="title_asc" selected="@(sortOrder == "title_asc")">Title (A-Z)</option>
+                        <option value="title_desc" selected="@(sortOrder == "title_desc")">Title (Z-A)</option>
+                        <option value="author_asc" selected="@(sortOrder == "author_asc")">Author (A-Z)</option>
+                        <option value="author_desc" selected="@(sortOrder == "author_desc")">Author (Z-A)</option>
+                        <option value="availability" selected="@(sortOrder == "availability")">Availability (Low to High)</option>
+                        <option value="newest" selected="@(sortOrder == "newest")">Newest First</option>
+                        <option value="oldest" selected="@(sortOrder == "oldest")">Oldest First</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3 d-flex align-items-end">
+                    <div class="d-grid gap-2 w-100">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-undo"></i> Reset
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results Count & Export Buttons -->
+<div class="row mb-3">
+    <div class="col-md-6">
+        <span class="text-muted">Found <strong>@Model.Count()</strong> book(s)</span>
+    </div>
+    <div class="col-md-6 text-end">
+        <button onclick="exportToCSV('booksTable', 'books_export.csv')" class="btn btn-sm btn-success me-2">
+            <i class="fas fa-file-csv"></i> Export CSV
+        </button>
+        <button onclick="window.print()" class="btn btn-sm btn-danger me-2">
+            <i class="fas fa-file-pdf"></i> Print
+        </button>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add New Book
+        </a>
+    </div>
+</div>
+
+<!-- Books Table with Images -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover" id="booksTable">
+        <thead class="table-dark">
+            <tr>
+                <th style="width:80px;">Cover</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>ISBN</th>
+                <th>Genre</th>
+                <th>Quantity</th>
+                <th>Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@(string.IsNullOrEmpty(item.ImagePath) ? "/images/default-book.jpg" : item.ImagePath)"
+                                 alt="@item.Title"
+                                 style="width:50px; height:70px; object-fit:cover; border-radius:5px;" />
+                        </td>
+                        <td>@Html.DisplayFor(modelItem => item.Title)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Author)</td>
+                        <td>@Html.DisplayFor(modelItem => item.ISBN)</td>
+                        <td><span class="badge bg-info">@Html.DisplayFor(modelItem => item.Genre)</span></td>
+                        <td>@Html.DisplayFor(modelItem => item.Quantity)</td>
+                        <td>
+                            <span class="badge @(item.AvailableQuantity > 0 ? "bg-success" : "bg-danger")">
+                                @item.AvailableQuantity
+                            </span>
+                        </td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@item.BookID" class="btn btn-sm btn-primary" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a asp-action="Details" asp-route-id="@item.BookID" class="btn btn-sm btn-info" title="Details">
+                                <i class="fas fa-info-circle"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.BookID" class="btn btn-sm btn-danger" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center">
+                        <i class="fas fa-inbox fa-3x text-muted d-block my-3"></i>
+                        <h5 class="text-muted">No books found matching your search.</h5>
+                        <a asp-action="Index" class="btn btn-primary mt-2">Clear Search</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Quick Filters -->
+<div class="mt-3">
+    <small class="text-muted">Quick filters:</small>
+    <a asp-action="Index" class="btn btn-sm btn-outline-secondary ms-2">All</a>
+    <a asp-action="Index" asp-route-genre="Fiction" class="btn btn-sm btn-outline-primary">Fiction</a>
+    <a asp-action="Index" asp-route-genre="Non-Fiction" class="btn btn-sm btn-outline-primary">Non-Fiction</a>
+    <a asp-action="Index" asp-route-genre="Fantasy" class="btn btn-sm btn-outline-primary">Fantasy</a>
+    <a asp-action="Index" asp-route-sortOrder="availability" class="btn btn-sm btn-outline-warning">Low Stock</a>
+    <a asp-action="Index" asp-route-sortOrder="newest" class="btn btn-sm btn-outline-info">Newest</a>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#genreFilter, #sortOrder').on('change', function() {
+                $('#searchForm').submit();
+            });
+
+            let searchTimeout;
+            $('input[name="searchString"]').on('keyup', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    $('#searchForm').submit();
+                }, 500);
+            });
+        });
+
+        function exportToCSV(tableId, filename) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+
+            let csv = [];
+            const headers = table.querySelectorAll('thead th');
+            let headerRow = [];
+            headers.forEach(header => {
+                headerRow.push('"' + header.textContent.trim() + '"');
+            });
+            csv.push(headerRow.join(','));
+
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                let rowData = [];
+                // Skip image column (index 0)
+                for (let i = 1; i < cells.length; i++) {
+                    rowData.push('"' + cells[i].textContent.trim() + '"');
+                }
+                csv.push(rowData.join(','));
+            });
+
+            const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename || 'export.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+}

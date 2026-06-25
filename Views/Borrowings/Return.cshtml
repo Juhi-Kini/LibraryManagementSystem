@@ -1,0 +1,58 @@
+﻿@model LibraryManagementSystem.Models.Borrowing
+
+@{
+    ViewData["Title"] = "Return Book";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h3><i class="fas fa-undo"></i> Return Book</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Confirm return of this book.
+                </div>
+
+                <dl class="row">
+                    <dt class="col-sm-3">Book</dt>
+                    <dd class="col-sm-9">@Model.Book?.Title by @Model.Book?.Author</dd>
+
+                    <dt class="col-sm-3">Member</dt>
+                    <dd class="col-sm-9">@Model.Member?.Name</dd>
+
+                    <dt class="col-sm-3">Borrow Date</dt>
+                    <dd class="col-sm-9">@Model.BorrowDate.ToString("dd MMM yyyy")</dd>
+
+                    <dt class="col-sm-3">Due Date</dt>
+                    <dd class="col-sm-9">
+                        @Model.DueDate.ToString("dd MMM yyyy")
+                        @if (DateTime.Now > Model.DueDate)
+                        {
+                            <span class="badge bg-danger">Overdue by @((DateTime.Now - Model.DueDate).Days) days</span>
+                        }
+                    </dd>
+                </dl>
+
+                @if (DateTime.Now > Model.DueDate)
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Late Return!</strong> Fine will be calculated automatically.
+                    </div>
+                }
+
+                <form asp-action="Return" method="post">
+                    <input type="hidden" name="id" value="@Model.BorrowID" />
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check"></i> Confirm Return
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

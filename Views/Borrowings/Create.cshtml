@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "Borrow Book";
+}
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3><i class="fas fa-hand-holding"></i> Borrow Book</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div class="form-group mb-3">
+                        <label for="bookId" class="form-label">Select Book</label>
+                        <select name="bookId" id="bookId" class="form-select" required>
+                            <option value="">-- Select Book --</option>
+                            @foreach (var book in ViewBag.Books)
+                            {
+                                <option value="@book.BookID">@book.Title - @book.Author (Available: @book.AvailableQuantity)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="memberId" class="form-label">Select Member</label>
+                        <select name="memberId" id="memberId" class="form-select" required>
+                            <option value="">-- Select Member --</option>
+                            @foreach (var member in ViewBag.Members)
+                            {
+                                <option value="@member.MemberID">@member.Name - @member.Email</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="dueDate" class="form-label">Due Date</label>
+                        <input type="date" name="dueDate" id="dueDate" class="form-control"
+                               value="@DateTime.Now.AddDays(14).ToString("yyyy-MM-dd")" required />
+                        <small class="text-muted">Default: 14 days from today</small>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Borrow Book
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
